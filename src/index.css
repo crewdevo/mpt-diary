@@ -1,0 +1,386 @@
+@import "@fontsource-variable/manrope";
+@import "./original.css";
+@import "tailwindcss/utilities";
+.app.pack1 {
+  --tone: #7953e7;
+}
+.app.pack2 {
+  --tone: #008472;
+}
+.app.pack3 {
+  --tone: #dc543a;
+}
+.app:not(.pack0) {
+  --primary: var(--tone);
+  --soft: color-mix(in srgb, var(--primary) 10%, var(--panel));
+  --cal: color-mix(in srgb, var(--primary) 16%, var(--panel));
+  --cal2: color-mix(in srgb, var(--primary) 7%, var(--panel));
+  --bg: color-mix(in srgb, var(--primary) 4%, var(--panel));
+}
+.app.dark:not(.pack0) {
+  --primary: color-mix(in srgb, var(--tone) 55%, white);
+  --bg: #101524;
+}
+.app:not(.pack0) :is(.dates .selected, .brand span, .primary) {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tone) 80%, white),
+    var(--tone)
+  );
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--tone) 23%, transparent);
+}
+.pack1 .plane {
+  filter: hue-rotate(30deg);
+}
+.pack2 .plane {
+  filter: hue-rotate(-65deg);
+}
+.pack3 .plane {
+  filter: hue-rotate(140deg);
+}
+.controls .num {
+  background: #376bff18;
+  color: #305ce6;
+}
+.controls .den {
+  color: #be5700;
+  background: #ff9a252a;
+}
+.dark .num {
+  color: #91b3ff;
+}
+.dark .den {
+  color: #ffac54;
+}
+.dates {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  user-select: none;
+  padding: 9px 0 16px;
+  margin: 13px 0 -16px;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+}
+.dates::-webkit-scrollbar {
+  display: none;
+}
+.dates button {
+  flex: 0 0 calc((100% - 66px) / 7);
+  scroll-snap-align: start;
+}
+.dates:active {
+  scroll-snap-type: none;
+}
+.dates button:active {
+  cursor: grabbing;
+}
+.location,
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+}
+.location svg,
+.slot svg {
+  width: 16px;
+  height: 16px;
+}
+.location svg {
+  color: var(--primary);
+}
+.head .location {
+  margin-left: 5px;
+}
+.slot {
+  margin: 18px 0 8px 3px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 740;
+  letter-spacing: 0.1px;
+}
+.row {
+  grid-template-columns: 59px 54px 1fr auto 20px;
+  padding: 17px 24px;
+  min-height: 97px;
+}
+.ordinal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-right: 20px;
+  border-right: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.ordinal strong {
+  color: var(--text);
+  font-weight: 800;
+  font-size: 21px;
+  line-height: 26px;
+}
+.meta {
+  margin-top: 6px;
+}
+.meta:empty {
+  display: none;
+}
+.arrow {
+  grid-row: 1;
+}
+.settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.settings article {
+  padding: 24px;
+}
+.settings h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+  min-height: 70px;
+  font-weight: 680;
+}
+.setting:last-child {
+  padding-bottom: 0;
+}
+.setting > svg,
+.settings h2 svg {
+  color: var(--primary);
+}
+.setting button {
+  margin-left: auto;
+}
+.setting small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+  font-weight: 540;
+}
+.roles,
+.packs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 20px 0;
+}
+.settings [aria-pressed] {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 6px;
+}
+.settings [aria-pressed="true"] {
+  color: var(--primary);
+  background: var(--soft);
+  border-color: var(--primary);
+}
+.packs button {
+  justify-content: start;
+  padding-left: 14px !important;
+}
+.packs i {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: white;
+  border-radius: 100%;
+}
+[role="switch"] {
+  width: 46px;
+  height: 26px;
+  background: var(--muted);
+  flex: none;
+  border-radius: 20px;
+  justify-content: start;
+  padding: 3px;
+}
+[role="switch"]:before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 100%;
+  transition: translate 0.2s;
+}
+[aria-checked="true"] {
+  background: var(--primary);
+}
+[aria-checked="true"]:before {
+  translate: 20px;
+}
+@media (max-width: 960px) {
+  .row {
+    grid-template-columns: 48px 46px 1fr auto 17px;
+    padding: 16px;
+  }
+  .settings {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .ordinal {
+    padding-right: 14px;
+  }
+}
+@media (max-width: 800px) {
+  .dates {
+    margin-top: 5px;
+    gap: 6px;
+  }
+  .dates button {
+    flex-basis: max(52px, calc((100% - 36px) / 7));
+    min-width: 0;
+  }
+  .row {
+    grid-template-columns: 33px 38px 1fr 14px;
+    gap: 10px;
+    min-height: 80px;
+    padding: 14px 12px;
+    align-items: center;
+  }
+  .arrow {
+    grid-column: 4;
+  }
+  .badge {
+    grid-column: 3/5;
+  }
+  .ordinal {
+    font-size: 10px;
+    padding-right: 8px;
+  }
+  .ordinal strong {
+    font-size: 17px;
+    line-height: 21px;
+  }
+  .location,
+  .slot {
+    font-size: 12px;
+  }
+  .slot {
+    margin: 14px 0 6px 2px;
+  }
+  .location svg,
+  .slot svg {
+    width: 14px;
+    height: 14px;
+  }
+  .head {
+    flex-wrap: wrap;
+    padding-right: 80px;
+  }
+  .settings article {
+    padding: 17px;
+  }
+  .roles button,
+  .packs button,
+  .setting {
+    font-size: 13px;
+  }
+  .settings .group {
+    font-size: 12px;
+  }
+  .controls b {
+    white-space: nowrap;
+  }
+  .group {
+    white-space: normal;
+  }
+  .controls span {
+    white-space: nowrap;
+  }
+  .controls .today {
+    flex: none;
+  }
+}
+@media (max-width: 560px) {
+  .head .location {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+  .list .head {
+    row-gap: 9px;
+  }
+  .switch {
+    top: -3px;
+  }
+  .dates button {
+    flex-basis: calc((100% - 36px) / 7);
+    min-width: 36px;
+  }
+  .title h1 {
+    max-width: 65%;
+  }
+  .controls b {
+    font-size: clamp(11px, 3.4vw, 15px);
+    letter-spacing: -0.4px;
+  }
+  .controls span {
+    font-size: 10px;
+  }
+  .app .controls {
+    gap: 4px;
+  }
+  .calendar {
+    padding-inline: 9px;
+  }
+  .settings [aria-pressed] {
+    font-size: 12px;
+  }
+  .settings .setting {
+    flex-wrap: wrap;
+  }
+  .setting div {
+    max-width: 65%;
+  }
+}
+@media (max-width: 405px) {
+  .controls b {
+    white-space: normal;
+    line-height: 1.12;
+  }
+  .controls button {
+    min-width: 26px;
+  }
+  .controls span {
+    font-size: 9px;
+    padding: 0 4px;
+  }
+  .dates {
+    gap: 4px;
+  }
+  .dates button {
+    flex-basis: calc((100% - 24px) / 7);
+    min-width: 32px;
+  }
+  .row {
+    grid-template-columns: 28px 30px 1fr 13px;
+    padding: 13px 9px;
+    gap: 8px;
+  }
+  .symbol {
+    width: 30px;
+    height: 32px;
+  }
+  .roles svg {
+    display: none;
+  }
+  .group {
+    font-size: 12px;
+  }
+  .packs button {
+    padding-left: 6px !important;
+  }
+}
