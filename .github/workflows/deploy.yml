@@ -33,11 +33,11 @@ jobs:
         env:
           VITE_SCHEDULE_URL: ./schedule.json
           VITE_DEVELOPER_EMAIL: ${{ vars.VITE_DEVELOPER_EMAIL }}
-      # Если API недоступен, запуск упадёт и на сайте останется прошлая версия
+      # Если свежие замены не получены, запуск упадёт и на сайте останется прошлая версия
       - name: Download fresh schedule
         run: |
-          curl -fsS --retry 3 --max-time 60 https://add-animations-and-scheduling-featu.vercel.app/api/schedule -o dist/schedule.json
-          jq -e '.groups and .changes and .exams' dist/schedule.json
+          curl -fsS --retry 3 --max-time 60 "https://add-animations-and-scheduling-featu.vercel.app/api/schedule?refresh" -o dist/schedule.json
+          jq -e '.groups and .changes and .exams and .saved[1] == false' dist/schedule.json > /dev/null
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
