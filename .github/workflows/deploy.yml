@@ -1,0 +1,46 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_SCHEDULE_URL: ./schedule.json
+          VITE_DEVELOPER_EMAIL: ${{ vars.VITE_DEVELOPER_EMAIL }}
+      # Если API недоступен, запуск упадёт и на сайте останется прошлая версия
+      - name: Download fresh schedule
+        run: |
+          curl -fsS --retry 3 --max-time 60 https://add-animations-and-scheduling-featu.vercel.app/api/schedule -o dist/schedule.json
+          jq -e '.groups and .changes and .exams' dist/schedule.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
