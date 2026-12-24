@@ -1,0 +1,134 @@
+/* ---------- Навигация ---------- */
+nav { display: flex; align-items: center; gap: 34px; height: 100%; }
+nav button { position: relative; color: var(--muted); height: 100%; }
+nav .active { color: var(--primary); }
+nav .active:after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
+  background: currentColor; border-radius: 6px 6px 0 0; animation: pop .3s;
+}
+.app { position: relative; display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: 0; overflow-x: clip; }
+main.wrap { flex: 1 0 auto; }
+main.wrap, header .wrap { width: min(1040px, 92%); }
+
+/* Планшеты и телефоны: меню внизу */
+@media (max-width: 1100px), (hover: none) and (pointer: coarse) {
+  .app { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  header .bar { height: 70px; flex-wrap: nowrap; padding-top: 6px; }
+  nav {
+    position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; width: auto; gap: 0;
+    height: calc(64px + env(safe-area-inset-bottom));
+    padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left));
+    justify-content: space-around;
+    background: var(--panel); border-top: 1px solid var(--line);
+    box-shadow: 0 -5px 20px #16286012;
+  }
+  nav button { flex: 1; max-width: 190px; flex-direction: column; gap: 3px; font-size: 12px; }
+  nav button svg { width: 46px; height: 28px; padding: 4px 13px; border-radius: 20px; transition: background .2s; }
+  nav .active svg { background: var(--soft); }
+  nav .active:after { display: none; }
+  div[role="status"] { bottom: calc(80px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- Гирлянда и шапка ---------- */
+.garland {
+  display: flex; justify-content: space-between; height: 17px; overflow: hidden;
+  flex: none; background: var(--panel); gap: 14px; padding: 0 6px;
+}
+.garland span {
+  position: relative; flex: 0 0 22px; height: 7px; margin-top: -3px;
+  border-bottom: 1.5px solid #7f96c6; border-radius: 0 0 50% 50%;
+}
+.garland i {
+  --light: #4d77ff;
+  position: absolute; top: 7px; left: 8px; width: 6px; height: 9px;
+  border-radius: 40% 40% 50% 50%; background: var(--light);
+  box-shadow: 0 1px 7px 1px var(--light); animation: twinkle 2.4s ease-in-out infinite;
+}
+.garland span:nth-child(3n+2) i { --light: #ffc94a; animation-delay: -.8s; }
+.garland span:nth-child(3n) i { --light: #76cfff; animation-delay: -1.6s; }
+@keyframes twinkle { 50% { opacity: .4; box-shadow: 0 0 2px var(--light); } }
+
+.brand span { position: relative; }
+.brand .hat { position: absolute;
+    width: 37px;
+    height: 32px;
+    top: -11px;
+    right: -3px;
+    transform: rotate(14deg); }
+
+/* ---------- Баннер ---------- */
+.festive {
+  display: flex; align-items: center; gap: 14px; padding: 12px 20px; margin-bottom: 18px;
+  border-radius: 18px; color: white;
+  background:
+    radial-gradient(circle, #ffffff55 1.5px, transparent 2px) 0 0 / 34px 29px,
+    linear-gradient(115deg, #17307f, #305afa);
+}
+.festive div { flex: 1; min-width: 0; }
+.festive b { display: block; font-size: 18px; font-weight: 800; }
+.festive span { display: block; font-size: 13px; opacity: .88; margin-top: 2px; }
+.festive > strong { font-size: 30px; line-height: 1; text-align: center; color: #ffd96e; }
+.festive > strong small { display: block; font-size: 11px; margin-top: 3px; }
+.festive-tree { width: 40px; height: 52px; flex: none; }
+.festive-tree .needles { fill: #cfe0ff; }
+.bauble { fill: #ffc94a; animation: twinkle 1.8s ease-in-out infinite; }
+.bauble:nth-of-type(even) { fill: #305afa; animation-delay: -.9s; }
+
+/* ---------- Календарь ---------- */
+.baubles { position: absolute; top: 0; right: 15%; width: 300px; height: 74px; pointer-events: none; }
+.baubles g { animation: swing 4s ease-in-out infinite alternate; }
+@keyframes swing { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@media (max-width: 960px) { .baubles { display: none; } }
+.controls button:disabled { opacity: .4; }
+.dates .holiday { position: absolute; left: 7px; top: 7px; width: 13px; height: 13px; color: var(--primary); }
+.dates .selected .holiday { color: white; }
+.slot svg { color: var(--primary); }
+
+/* ---------- Список пар ---------- */
+.list { touch-action: pan-y pinch-zoom; min-height: 320px; overflow-x: clip; overflow-clip-margin: 14px; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.toolbar .switch { position: static; }
+.toolbar .filter {
+  height: 41px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--muted); font-size: 13px;
+}
+.toolbar .filter svg { width: 16px; color: var(--primary); }
+.toolbar .filter em { min-width: 21px; line-height: 21px; padding: 0 6px; text-align: center; }
+.toolbar .filter[aria-pressed="true"] { color: var(--primary); background: var(--soft); border-color: var(--primary); }
+.list .head { padding-right: 0; }
+.list section.from-right { animation: from-right .38s cubic-bezier(.22, 1, .36, 1); }
+.list section.from-left { animation: from-left .38s cubic-bezier(.22, 1, .36, 1); }
+@keyframes from-right { from { opacity: 0; transform: translateX(46px); } }
+@keyframes from-left { from { opacity: 0; transform: translateX(-46px); } }
+
+/* ---------- Профиль ---------- */
+.subtitle { display: flex; align-items: center; gap: 12px; }
+.back { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); }
+.settings .links { padding-block: 6px; }
+.links .link {
+  width: 100%; justify-content: flex-start; text-align: left; gap: 14px;
+  padding: 15px 0; color: inherit;
+}
+.links .link + .link { border-top: 1px solid var(--line); }
+.links .link > svg { color: var(--primary); }
+.links .link > span { flex: 1; }
+.links small { display: block; margin-top: 3px; color: var(--muted); font-weight: 540; font-size: 12px; }
+
+/* ---------- Зима ---------- */
+.winter { display: block; width: 100%; height: 100px; flex: none; margin-top: -8px; pointer-events: none; }
+.winter .forest { fill: color-mix(in srgb, var(--primary) 38%, var(--bg)); }
+.winter .drift { fill: #dce7ff; }
+.dark .winter .drift { fill: #cbd8f7; }
+.snow { position: fixed; top: 0; left: 0; z-index: 6; pointer-events: none; }
+
+@media (max-width: 480px) {
+  .festive { padding: 10px 14px; gap: 11px; }
+  .festive b { font-size: 15px; }
+  .festive span { font-size: 11px; }
+  .festive > strong { display: none; }
+  .festive-tree { width: 32px; height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .baubles g { animation: none !important; }
+}
+.title .subtitle h1 { max-width: none; white-space: nowrap; }

@@ -2,7 +2,6 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import {
   GraduationCap,
   CalendarDays,
-  ArrowLeftRight,
   FileText,
   UserRound,
   RefreshCw,
@@ -15,25 +14,20 @@ import {
   Star,
   ExternalLink,
   Clock,
-  Mail,
   Bell,
-  Check,
   Presentation,
-  Palette,
+  ChevronLeft,
+  ChevronRight,
+  Send,
+  Snowflake,
 } from "lucide-react";
 import Timetable from "./Timetable";
+import Snow from "./Snow";
+import { Garland, SantaHat, Countdown, Winter } from "./Holiday";
 import { initial, firstDay, roster, today, lessons, type Data } from "./model";
-const tabs = ["Расписание", "Изменения", "Экзамены", "Справки", "Профиль"],
-  titles = [
-    "Расписание занятий",
-    "Изменения в расписании",
-    "Расписание экзаменов",
-    "Заказ справок",
-    "Профиль",
-  ],
-  icons = [CalendarDays, ArrowLeftRight, GraduationCap, FileText, UserRound];
-const themes = ["Классика", "Лаванда", "Мята", "Закат"],
-  colors = ["#345ef6", "#8751ed", "#048b78", "#dd5940"];
+const tabs = ["Расписание", "Экзамены", "Профиль"],
+  titles = ["Расписание занятий", "Расписание экзаменов", "Профиль"],
+  icons = [CalendarDays, GraduationCap, UserRound];
 const docs = [
   "Справка в организацию",
   "В военкомат (приложение № 4)",
@@ -45,7 +39,7 @@ function Documents() {
   const [i, choose] = useState(0);
   return (
     <section className="docs">
-      <article>
+      <article data-snow="docs-list">
         <h2>Выберите документ</h2>
         {docs.map((s, j) => (
           <button key={s} aria-pressed={i === j} onClick={() => choose(j)}>
@@ -54,7 +48,7 @@ function Documents() {
           </button>
         ))}
       </article>
-      <article>
+      <article data-snow="docs-info">
         <h2>{docs[i]}</h2>
         <p>
           <Clock />
@@ -112,7 +106,7 @@ function Exams({ data, g }: { data: Data; g: string }) {
     .sort((a, b) => match(b.name) - match(a.name));
   return (
     <section>
-      <label>
+      <label data-snow="search">
         <Search />
         <input
           type="search"
@@ -125,9 +119,11 @@ function Exams({ data, g }: { data: Data; g: string }) {
         <h2>Утверждённое расписание</h2>
         <span>{list.length}</span>
       </div>
-      {list.map((e) => (
+      {list.map((e, i) => (
         <a
           key={e.url}
+          data-snow={"exam-" + i}
+          data-snow-max="6"
           className="document"
           href={e.url}
           target="_blank"
@@ -181,7 +177,11 @@ export default function App() {
     [staff, role] = useSaved("staff", false),
     [teacher, setTeacher] = useSaved("teacher", "В.А. Чибук"),
     [alerts, toggle] = useSaved("alerts", false),
-    [theme, paint] = useSaved("theme", 0),
+    [snow, letItSnow] = useSaved(
+      "snow",
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    ),
+    [help, showHelp] = useState(false),
     [dark, night] = useSaved("dark", localStorage.theme === "dark"),
     [stars, fav] = useSaved<string[]>("stars", []);
   const [day, setDay] = useState(() =>
@@ -283,6 +283,11 @@ export default function App() {
     role(next);
     setDay(next ? today() : firstDay(data, group));
   }
+  function navigate(i: number) {
+    go(i);
+    showHelp(false);
+    window.scrollTo(0, 0);
+  }
   const picker = (m: string, x: string) => (
     <button className="group" onClick={() => open(m)}>
       {m === "teacher" ? <Presentation /> : <Users />}
@@ -291,27 +296,29 @@ export default function App() {
     </button>
   );
   return (
-    <div className={"app pack" + theme + (dark ? " dark" : "")}>
+    <div className={"app" + (dark ? " dark" : "")}>
+      <Garland />
       <header>
         <div className="wrap bar">
           <div className="brand">
             <span>
               <GraduationCap />
+              <SantaHat />
             </span>
             МПТ
           </div>
-          <nav>
+          <nav data-snow="nav" data-snow-max="6" aria-label="Разделы">
             {tabs.map((name, i) => {
               const Icon = icons[i];
               return (
                 <button
                   key={i}
                   className={page === i ? "active" : ""}
-                  onClick={() => go(i)}
+                  aria-current={page === i ? "page" : undefined}
+                  onClick={() => navigate(i)}
                 >
                   <Icon />
                   {name}
-                  {i === 1 && changes.length > 0 && <i />}
                 </button>
               );
             })}
@@ -332,30 +339,45 @@ export default function App() {
       </header>
       <main className="wrap">
         <div className="title">
-          <h1>{titles[page]}</h1>
-          {page < 3 &&
-            (staff && page !== 2
+          {page === 2 && help ? (
+            <div className="subtitle">
+              <button
+                className="back"
+                title="Назад в профиль"
+                onClick={() => showHelp(false)}
+              >
+                <ChevronLeft />
+              </button>
+              <h1>Заказ справок</h1>
+            </div>
+          ) : (
+            <h1>{titles[page]}</h1>
+          )}
+          {page < 2 &&
+            (staff && page === 0
               ? picker("teacher", teacher)
               : picker("group", group))}
         </div>
-        {page < 2 ? (
-          <Timetable
-            key={page + group + t}
-            data={data}
-            day={day}
-            setDay={setDay}
-            group={group}
-            teacher={t}
-            only={page === 1}
-            changed={dates}
-          />
-        ) : page === 2 ? (
+        {page === 0 ? (
+          <>
+            <Countdown />
+            <Timetable
+              key={group + t}
+              data={data}
+              day={day}
+              setDay={setDay}
+              group={group}
+              teacher={t}
+              changed={dates}
+            />
+          </>
+        ) : page === 1 ? (
           <Exams data={data} g={group} />
-        ) : page === 3 ? (
+        ) : help ? (
           <Documents />
         ) : (
           <section className="settings">
-            <article>
+            <article data-snow="profile-main">
               <h2>Версия приложения</h2>
               <div className="roles">
                 <button aria-pressed={!staff} onClick={() => changeRole(false)}>
@@ -391,65 +413,78 @@ export default function App() {
                 />
               </div>
             </article>
-            <article>
-              <h2>
-                <Palette /> Оформление
-              </h2>
-              <div className="packs">
-                {themes.map((s, i) => (
+            <div>
+              <article data-snow="profile-look">
+                <h2>Оформление</h2>
+                <div className="setting">
+                  <Moon />
+                  Тёмная тема
                   <button
-                    key={s}
-                    aria-pressed={theme === i}
-                    onClick={() => paint(i)}
-                  >
-                    <i style={{ background: colors[i] }}>
-                      {theme === i && <Check />}
-                    </i>
-                    {s}
-                  </button>
-                ))}
-              </div>
-              <div className="setting">
-                <Moon />
-                Тёмная тема
+                    role="switch"
+                    aria-label="Тёмная тема"
+                    aria-checked={dark}
+                    onClick={() => night(!dark)}
+                  />
+                </div>
+                <div className="setting">
+                  <Snowflake />
+                  Снегопад
+                  <button
+                    role="switch"
+                    aria-label="Снегопад"
+                    aria-checked={snow}
+                    onClick={() => letItSnow(!snow)}
+                  />
+                </div>
+              </article>
+              <article className="links" data-snow="profile-links">
                 <button
-                  role="switch"
-                  aria-label="Тёмная тема"
-                  aria-checked={dark}
-                  onClick={() => night(!dark)}
-                />
-              </div>
-              <div className="setting">
-                <a
-                  href={`mailto:${import.meta.env.VITE_DEVELOPER_EMAIL || ""}?subject=МПТ%20—%20Расписание`}
+                  className="link"
+                  onClick={() => {
+                    showHelp(true);
+                    window.scrollTo(0, 0);
+                  }}
                 >
-                  <Mail />
-                  Связаться с разработчиком
+                  <FileText />
+                  <span>
+                    Справки
+                    <small>Сроки, получение и оформление</small>
+                  </span>
+                  <ChevronRight />
+                </button>
+                <a
+                  className="link"
+                  href="https://t.me/dedikoff_fin"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Send />
+                  <span>
+                    Связаться с разработчиком
+                    <small>Telegram · @dedikoff_fin</small>
+                  </span>
                   <ExternalLink />
                 </a>
-              </div>
-            </article>
+              </article>
+            </div>
           </section>
         )}
-        {page <= 2 && (
+        {page < 2 && (
           <footer>
             <a
               target="_blank"
               rel="noreferrer"
               href={
                 "https://mpt.ru/" +
-                [
-                  "raspisanie",
-                  "izmeneniya-v-raspisanii",
-                  "raspisanie-ekzamenov",
-                ][page] +
+                ["raspisanie", "raspisanie-ekzamenov"][page] +
                 "/"
               }
             >
               Источник: МПТ <ExternalLink />
             </a>{" "}
             ·{" "}
-            {offline || data.saved[page]
+            {offline ||
+            (page === 0 ? data.saved[0] || data.saved[1] : data.saved[2])
               ? "Сохранённая версия"
               : "Обновлено в " +
                 new Date(data.checked).toLocaleTimeString("ru", {
@@ -460,6 +495,7 @@ export default function App() {
           </footer>
         )}
       </main>
+      <Winter />
       <dialog
         ref={dialog}
         onClick={(e) => {
@@ -521,6 +557,7 @@ export default function App() {
         </div>
       </dialog>
       {notice && <div role="status">{notice}</div>}
+      {snow && <Snow dark={dark} />}
     </div>
   );
 }
