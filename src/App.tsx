@@ -223,7 +223,7 @@ export default function App() {
   async function refresh(manual = false) {
     if (manual) wait(true);
     try {
-      const r = await fetch("/api/schedule" + (manual ? "?refresh" : ""), {
+      const r = await fetch((import.meta.env.VITE_SCHEDULE_URL || "/api/schedule") + (manual ? "?refresh" : ""), {
         cache: "no-store",
         signal: AbortSignal.timeout(15000),
       });
