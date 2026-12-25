@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///Users/vlad/Documents/GitHub/mpt-diary/src/instrumentation.ts"],"sourcesContent":["// Серверное автообновление: сразу после запуска и далее каждые 30 минут,\n// даже если приложение никто не открывал.\nexport async function register() {\n  if (process.env.NEXT_RUNTIME !== \"nodejs\") return;\n  const { getSchedule, REFRESH_INTERVAL } = await import(\"@/lib/schedule\");\n  const run = () => getSchedule(true).catch((error) => console.error(\"auto refresh failed\", error));\n  setTimeout(run, 1000);\n  setInterval(run, REFRESH_INTERVAL);\n}\n"],"names":["register","getSchedule","REFRESH_INTERVAL","run","catch","error","console","setTimeout","setInterval"],"mappings":"AAAA,yEAAyE;AACzE,0CAA0C;;;;;AACnC,eAAeA;IACpB;;IACA,MAAM,EAAEC,WAAW,EAAEC,gBAAgB,EAAE,GAAG;IAC1C,MAAMC,MAAM,IAAMF,YAAY,MAAMG,KAAK,CAAC,CAACC,QAAUC,QAAQD,KAAK,CAAC,uBAAuBA;IAC1FE,WAAWJ,KAAK;IAChBK,YAAYL,KAAKD;AACnB"}}]
+}
