@@ -20,16 +20,14 @@ import {
   ChevronRight,
   Send,
   Snowflake,
-  MessagesSquare,
 } from "lucide-react";
-import Wall from "./Wall";
 import Timetable from "./Timetable";
 import Snow from "./Snow";
 import { Garland, SantaHat, Countdown, Winter } from "./Holiday";
 import { initial, firstDay, roster, today, lessons, type Data } from "./model";
-const tabs = ["Расписание", "Экзамены", "Подслушано", "Профиль"],
-  titles = ["Расписание занятий", "Расписание экзаменов", "Подслушано", "Профиль"],
-  icons = [CalendarDays, GraduationCap, MessagesSquare, UserRound];
+const tabs = ["Расписание", "Экзамены", "Профиль"],
+  titles = ["Расписание занятий", "Расписание экзаменов", "Профиль"],
+  icons = [CalendarDays, GraduationCap, UserRound];
 const docs = [
   "Справка в организацию",
   "В военкомат (приложение № 4)",
@@ -184,7 +182,6 @@ export default function App() {
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     ),
     [help, showHelp] = useState(false),
-    [wallKey, reloadWall] = useState(0),
     [dark, night] = useSaved("dark", localStorage.theme === "dark"),
     [stars, fav] = useSaved<string[]>("stars", []);
   const [day, setDay] = useState(() =>
@@ -226,7 +223,7 @@ export default function App() {
   async function refresh(manual = false) {
     if (manual) wait(true);
     try {
-      const r = await fetch("/api/schedule" + (manual ? "?refresh" : ""), {
+      const r = await fetch((import.meta.env.VITE_SCHEDULE_URL || "/api/schedule") + (manual ? "?refresh" : ""), {
         cache: "no-store",
         signal: AbortSignal.timeout(15000),
       });
@@ -330,7 +327,7 @@ export default function App() {
             <button
               title="Обновить данные"
               disabled={busy}
-              onClick={() => (page === 2 ? reloadWall((k) => k + 1) : refresh(true))}
+              onClick={() => refresh(true)}
             >
               <RefreshCw className={busy ? "spin" : ""} />
             </button>
@@ -342,7 +339,7 @@ export default function App() {
       </header>
       <main className="wrap">
         <div className="title">
-          {page === 3 && help ? (
+          {page === 2 && help ? (
             <div className="subtitle">
               <button
                 className="back"
@@ -376,8 +373,6 @@ export default function App() {
           </>
         ) : page === 1 ? (
           <Exams data={data} g={group} />
-        ) : page === 2 ? (
-          <Wall group={staff ? "" : def} refreshKey={wallKey} notify={notify} />
         ) : help ? (
           <Documents />
         ) : (

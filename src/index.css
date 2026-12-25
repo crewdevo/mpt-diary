@@ -1,7 +1,6 @@
 @import "@fontsource-variable/manrope";
-@import "../mpt/original.css";
-@import "../mpt/festive.css";
-@import "../mpt/wall.css";
+@import "./original.css";
+@import "./festive.css";
 @import "tailwindcss/utilities";
 .controls .num {
   background: #376bff18;
