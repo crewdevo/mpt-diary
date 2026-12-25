@@ -30,7 +30,7 @@ jobs:
           cache: npm
       - run: npm ci
       # На GitHub Pages нет сервера, поэтому серверные файлы убираем только на время сборки
-      - run: rm -rf src/app/api src/instrumentation.ts
+      - run: rm -rf .next src/app/api src/instrumentation.ts
       - run: npm run build
         env:
           GITHUB_PAGES: "true"
