@@ -231,7 +231,7 @@ export default function App() {
     loading.current = true;
     lastRefresh.current = Date.now();
     try {
-      const r = await fetch("/api/schedule?refresh", {
+      const r = await fetch(process.env.NEXT_PUBLIC_SCHEDULE_URL || "/api/schedule?refresh", {
         cache: "no-store",
         signal: AbortSignal.timeout(60000),
       });
