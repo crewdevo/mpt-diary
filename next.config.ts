@@ -1,4 +1,4 @@
-mport type { NextConfig } from "next";
+import type { NextConfig } from "next";
 
 // В GitHub Actions для Pages задаётся GITHUB_PAGES=true: собираем статический сайт в папку out.
 // Локально и на сервере (Vercel) всё работает как раньше.
